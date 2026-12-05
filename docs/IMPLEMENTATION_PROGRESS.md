@@ -1,32 +1,31 @@
-# Implementation progress
+# Eventia implementation progress
 
-Updated: 2026-11-10 (Africa/Lagos)
+Updated: 2026-12-05.
 
-## Implemented in this pass
+## Implemented
 
-- PASS — pnpm 12.3.4 dependencies installed from the existing lockfile; added `motion`, `three`, `@react-three/fiber`, and `@types/three`.
-- PASS — added `@playwright/test` and installed its isolated Chromium browser for repeatable browser checks.
-- PASS — strict TypeScript build checking restored by removing `typescript.ignoreBuildErrors`; added a `typecheck` script.
-- PASS — typed shared event, category, city, organizer demo data; dates and Cameroon city names are corrected and shared with event routes.
-- PASS — searchable event listing with city, category, date, free-only, trending and price sort controls, empty state, and clear filters.
-- PASS — category and city directory/detail pages, event detail with ticket quantity totals and demo checkout link, organizer profiles.
-- PASS — customer sign-in/register/reset/account route previews, organizer dashboard/form route family, admin route family, scanner routes, and support/legal routes. Writes, access control and validation are explicitly demo-only.
-- PASS — UI motion on cards and mobile navigation; reduced-motion-aware lazy 3D characters with WebGL error fallback.
-- PASS — eight Playwright tests cover homepage-to-listing query/city transfer, marketplace search/city filtering/ticket totals/checkout messaging, category/city filtering and invalid-slug 404s, organizer form feedback, scanner demo result, mobile navigation, screenshots, and six viewport widths.
-- PARTIAL — homepage interactions and links connected; the homepage remains a separate client page with its own small event array and limited filters instead of using the full catalog component.
-- PARTIAL — dashboard tables and metrics are illustrative shared sample data, not complete entity-specific CRUD or analytics.
-- PARTIAL — route/document coverage is broader than the backend. No real login, durable favorites, email subscription, ticket inventory, payment, QR scan, promoter referral, or moderation service exists.
+- Supabase-backed authentication, account recovery, protected customer/organizer/admin/scanner routes, and organization onboarding.
+- Public discovery backed by published Supabase events and organizers; no public demo records.
+- Event draft editing, ticket tiers, private event-cover uploads, moderation, and organizer-visible rejection feedback.
+- Device-local guest favorites and signed-in saved-event synchronization.
+- Complimentary ticket issuance, QR/manual code scanning, atomic check-in, and event-scoped scan history. The migration-six table and RPCs exist in the configured project and reject anonymous access.
+- Cameroon’s ten regions, free-text town/village event locations, local category/city photography, and responsive navigation.
+- Public About, help, contact, privacy, cookie, terms, refund, organizer terms, accessibility, security, and data-deletion pages.
+- Baseline browser security headers and a shared auth-session lookup that handles anonymous sessions without rendering a server error.
 
-## Commands
+## Intentionally unavailable or not yet verified
 
-- `corepack.cmd pnpm@12.3.4 install` — PASS.
-- `corepack.cmd pnpm@12.3.4 add motion three @react-three/fiber` — PASS.
-- `corepack.cmd pnpm@12.3.4 add -D @types/three` — PASS.
-- `corepack.cmd pnpm@12.3.4 typecheck` — PASS after final UI and demo-record changes.
-- `corepack.cmd pnpm@12.3.4 build` — PASS; 45 static pages generated and the catch-all demo route remains server-rendered.
-- `corepack.cmd pnpm@12.3.4 test:e2e` — PASS; 8 tests passed in Playwright Chromium.
-- `corepack.cmd pnpm@12.3.4 exec playwright test -g "captures representative"` — PASS; screenshots refreshed after final character changes.
+- Paid checkout, payment processing, paid orders, refunds, organizer payouts, and promoter commissions.
+- Authenticated user journeys, RLS isolation, email delivery, private Storage access, complimentary ticket issuance, scan concurrency, and live camera scanning.
+- Self-service account deletion, an Eventia support channel, a documented retention schedule, monitoring, backups/recovery, and incident operations.
+- Final legal/privacy policy publication pending operator identity, contact, retention decisions, exact Supabase region, and qualified review.
+- Vercel production deployment and environment/redirect verification.
 
-No credentials or external paid services were used. No real customer data is included.
+## Latest checks
 
-Screenshots: `docs/screenshots/homepage-desktop.png`, `homepage-mobile.png`, `category-music.png`, `event-detail.png`, `explorer-character.png`, `organizer-character.png`, `organizer-dashboard.png`, `admin-dashboard.png`, and `scanner.png`.
+- `pnpm typecheck` — passed.
+- `pnpm build` — passed.
+- `pnpm test:e2e` against the production build — passed; 14 journeys.
+- Production dependency audit — no known vulnerable runtime dependencies. Development/build dependency advisories remain documented in `docs/TESTING_REPORT.md`.
+
+See `docs/BACKEND_READINESS.md` and `docs/PRODUCT_COMPLETION_AUDIT.md` for setup and release blockers.

@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { getSiteUrl } from '@/lib/supabase/config'
+import { getCurrentUser } from '@/lib/auth/current-user'
 import { getSafeReturnPath } from '@/lib/auth/safe-return-path'
 
 export type AuthFormState = {
@@ -29,7 +30,7 @@ export async function signInAction(_state: AuthFormState, formData: FormData): P
   }
 
   const supabase = await createSupabaseServerClient()
-  if (!supabase) return { error: 'Sign-in is unavailable until Supabase is configured. Add the values from .env.example.' }
+  if (!supabase) return { error: 'Sign-in is temporarily unavailable. Please try again later.' }
 
   const { error } = await supabase.auth.signInWithPassword({ email, password })
   if (error) return { error: 'We could not sign you in with those details. Check them and try again.' }
@@ -51,7 +52,7 @@ export async function signUpAction(_state: AuthFormState, formData: FormData): P
   if (!parsedPassword.success) return { error: parsedPassword.error.issues[0]?.message ?? 'Choose a stronger password.' }
 
   const supabase = await createSupabaseServerClient()
-  if (!supabase) return { error: 'Account creation is unavailable until Supabase is configured. Add the values from .env.example.' }
+  if (!supabase) return { error: 'Account creation is temporarily unavailable. Please try again later.' }
 
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -72,7 +73,7 @@ export async function requestPasswordResetAction(_state: AuthFormState, formData
   if (!emailSchema.safeParse(email).success) return { error: 'Enter a valid email address.' }
 
   const supabase = await createSupabaseServerClient()
-  if (!supabase) return { error: 'Password reset is unavailable until Supabase is configured. Add the values from .env.example.' }
+  if (!supabase) return { error: 'Password reset is temporarily unavailable. Please try again later.' }
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${getSiteUrl()}/auth/callback?next=/reset-password`,
@@ -88,9 +89,9 @@ export async function updatePasswordAction(_state: AuthFormState, formData: Form
   if (!parsedPassword.success) return { error: parsedPassword.error.issues[0]?.message ?? 'Choose a stronger password.' }
 
   const supabase = await createSupabaseServerClient()
-  if (!supabase) return { error: 'Password updates are unavailable until Supabase is configured.' }
+  if (!supabase) return { error: 'Password updates are temporarily unavailable. Please try again later.' }
 
-  const { data: { user }, error: userError } = await supabase.auth.getUser()
+  const { user, error: userError } = await getCurrentUser(supabase)
   if (userError || !user) return { error: 'Your reset link is invalid or expired. Request a new one and try again.' }
 
   const { error } = await supabase.auth.updateUser({ password: parsedPassword.data })
@@ -101,7 +102,7 @@ export async function updatePasswordAction(_state: AuthFormState, formData: Form
 
 export async function signOutAction() {
   const supabase = await createSupabaseServerClient()
-  if (!supabase) redirect('/login?setup=required')
+  if (!supabase) redirect('/login')
 
   const { error } = await supabase.auth.signOut()
   if (error) throw new Error(`Could not sign out: ${error.message}`)

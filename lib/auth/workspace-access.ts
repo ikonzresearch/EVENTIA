@@ -1,13 +1,14 @@
 import { createSupabaseServerClient } from '@/lib/supabase/server'
+import { getCurrentUser } from '@/lib/auth/current-user'
 
 export async function getWorkspaceSession() {
   const supabase = await createSupabaseServerClient()
   if (!supabase) return { status: 'not-configured' as const }
 
-  const { data, error } = await supabase.auth.getUser()
+  const { user, error } = await getCurrentUser(supabase)
   if (error) throw new Error(`Could not verify the current user: ${error.message}`)
-  if (!data.user) return { status: 'anonymous' as const, supabase }
-  return { status: 'authenticated' as const, supabase, user: data.user }
+  if (!user) return { status: 'anonymous' as const, supabase }
+  return { status: 'authenticated' as const, supabase, user }
 }
 
 export async function hasOrganizationRole(

@@ -9,7 +9,7 @@ export default async function OrganizerPage({ params }: { params: Promise<{ slug
   const result = await getPublicOrganization(slug)
   if (result.status === 'ready' && !result.organization) notFound()
   if (result.status !== 'ready') {
-    return <main className="organizer-profile"><a className="back-link" href="/organizers">← All organizers</a><section className="customer-empty"><span>Organizer profile unavailable</span><p>{result.status === 'not-configured' ? 'Connect Supabase to load organizer profiles.' : 'We could not load this organizer. Please try again later.'}</p></section></main>
+    return <main className="organizer-profile"><a className="back-link" href="/organizers">← All organizers</a><section className="customer-empty"><span>Organizer profile unavailable</span><p>{result.status === 'not-configured' ? 'Organizer profiles are temporarily unavailable. Please try again later.' : 'We could not load this organizer. Please try again later.'}</p></section></main>
   }
 
   const organizer = result.organization

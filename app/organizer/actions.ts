@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import type { AuthFormState } from '@/app/auth/actions'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
+import { getCurrentUser } from '@/lib/auth/current-user'
 
 const organizationSchema = z.object({
   name: z.string().trim().min(2, 'Organization name must have at least 2 characters.').max(120, 'Organization name must be 120 characters or fewer.'),
@@ -23,9 +24,9 @@ export async function createOrganizationAction(_state: AuthFormState, formData: 
   if (!slug) return { error: 'Choose a name containing letters or numbers.' }
 
   const supabase = await createSupabaseServerClient()
-  if (!supabase) return { error: 'Organizer setup is unavailable until Supabase is configured.' }
+  if (!supabase) return { error: 'Organizer setup is temporarily unavailable. Please try again later.' }
 
-  const { data: { user }, error: userError } = await supabase.auth.getUser()
+  const { user, error: userError } = await getCurrentUser(supabase)
   if (userError) return { error: 'We could not verify your account. Sign in again and retry.' }
   if (!user) redirect(`/login?next=${encodeURIComponent('/organizer/onboarding')}`)
 

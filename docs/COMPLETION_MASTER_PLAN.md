@@ -1,32 +1,32 @@
-# Eventia completion plan
+# Eventia completion status
 
-## Inspected architecture
+This status supersedes the original static-demo implementation plan.
 
-- Next.js App Router with React 19 and TypeScript, configured for pnpm.
-- A single client-rendered homepage in `app/page.tsx`, global custom CSS in `app/globals.css`, and one unused shadcn-style button component.
-- Static event content embedded in the homepage; no API, database, authentication, payment, ticket inventory, or scanner validation service exists.
-- Existing assets are generic placeholders. Homepage photography is loaded from Unsplash.
-- Node.js 24 is available. pnpm is not globally installed; the package manager field and lockfile specify pnpm 12.3.4.
+## Current product
 
-## Gaps found
+- Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, and Supabase SSR.
+- Public discovery uses published Supabase event and organizer records; no sample event listings are shipped.
+- Supabase Auth supports registration, sign-in, confirmation callback, password reset/update, sign-out, and protected routes.
+- Organizer accounts can prepare event drafts, ticket tiers, locations, and private event covers, then submit events for moderation.
+- Admins can publish or reject event submissions; customers can save events on-device or sync them to an account.
+- Complimentary ticket issuance and scanner routes are implemented. The migration-six ticket table and RPCs are present in the configured project and deny anonymous access. Authenticated issuance and check-in remain unverified.
+- Paid checkout, payments, paid orders, refunds, and payouts remain disabled.
+- About, help, contact, privacy, cookie, terms, refund, organizer terms, accessibility, security, and data-deletion pages describe current product behavior. They are not final legal policies.
 
-- No route architecture beyond `/`; search and city filtering are local, while tabs and many links are decorative anchors.
-- Event and city strings contain mojibake from text encoding damage.
-- Build configuration suppresses TypeScript failures.
-- No loading/error/empty-state patterns, real submission persistence, automated tests, or documented backend boundary.
-- No motion or 3D package is installed.
+## Verified in this pass
 
-## Execution phases
+- TypeScript check and production build pass.
+- 14 Playwright journeys pass against the production build.
+- Configured login renders without a Supabase-key setup prompt.
+- Read-only API checks find the migration-six table and all three RPCs; anonymous access/execution is rejected with PostgreSQL `42501`.
 
-1. Restore strict TypeScript build checks and document demo/backend boundaries.
-2. Centralize typed Cameroon demo data and add reusable event discovery/filtering.
-3. Add category, city, event detail, organizer, customer, organizer dashboard, admin, scanner, and support/legal route experiences with explicit demo labeling and correct invalid-slug handling.
-4. Add a reusable reduced-motion-aware motion layer and procedural, lazy-loaded 3D character scenes with a non-WebGL fallback.
-5. Add responsive/accessibility improvements and route/interaction verification.
+## Remaining before opening publicly
 
-## Architecture decisions
+1. Complete signed-in customer, organizer, administrator, and scanner journeys with separate real test accounts; verify role isolation, email delivery, storage access, ticket issuance, and concurrent scans.
+2. Verify migration history when the project is linked and test migrations/RLS in an isolated Supabase project.
+3. Configure and smoke-test the Vercel deployment, auth redirects, and email provider.
+4. Decide the legal operator identity, jurisdiction, monitored support/privacy/security contact, retention/deletion schedule, and exact Supabase region identifier; obtain qualified legal/privacy review.
+5. Add monitoring, abuse controls, backups/recovery and incident procedures; complete accessibility/performance review.
+6. Select a marketplace-compatible payment provider and settlement model before enabling paid checkout, refunds, or payouts.
 
-- Use static typed demo records and App Router server pages. Client components are limited to search/filter/ticket selection and animation.
-- Keep all account, checkout, organizer publishing, admin, and scanning functions explicitly demo-only. Do not imply durable writes, authorization, inventory reservation, payment, or ticket validity.
-- Use Motion for UI transitions and React Three Fiber for optional procedural characters. Do not add a backend or external service credentials.
-- Add the full requested route surface through reusable page families; invalid entity slugs use Next.js `notFound()`.
+The operator identity, support/privacy contact, and retention schedule are currently undecided. The project is in Europe; the exact region identifier has not been confirmed.

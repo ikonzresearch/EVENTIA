@@ -4,7 +4,7 @@ import { getWorkspaceSession, hasOrganizationRole } from '@/lib/auth/workspace-a
 export async function OrganizerWorkspacePage({ title, description }: { title: string, description: string }) {
   const session = await getWorkspaceSession()
   if (session.status === 'not-configured') {
-    return <main className="auth-page"><section className="customer-empty"><span>Supabase is not configured</span><p>Organizer workspace access requires the configured Supabase project and applied migration.</p><a className="button button-dark" href="/login">Account setup</a></section></main>
+    return <main className="auth-page"><section className="customer-empty"><span>Organizer workspace unavailable</span><p>Organizer tools are not available in this deployment. Please try again later.</p><a className="button button-dark" href="/login">Sign in</a></section></main>
   }
   if (session.status === 'anonymous') redirect(`/login?next=${encodeURIComponent('/organizer/events')}`)
   if (!(await hasOrganizationRole(session.supabase, session.user.id, ['owner', 'editor']))) redirect('/organizer/onboarding')

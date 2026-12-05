@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { AuthForm } from '@/components/auth-form'
 import { getSupabaseConfig } from '@/lib/supabase/config'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
+import { getCurrentUser } from '@/lib/auth/current-user'
 import { getSafeReturnPath } from '@/lib/auth/safe-return-path'
 import { getEventImageSrcSet, getEventImageUrl } from '@/lib/event-imagery'
 
@@ -19,7 +20,7 @@ export async function AuthPage({
   const supabase = configured ? await createSupabaseServerClient() : null
 
   if (mode !== 'reset-password' && supabase) {
-    const { data: { user }, error } = await supabase.auth.getUser()
+    const { user, error } = await getCurrentUser(supabase)
     if (error) throw new Error(`Could not verify the current user: ${error.message}`)
     if (user) redirect(getSafeReturnPath(params.next))
   }
@@ -27,7 +28,7 @@ export async function AuthPage({
   const statusMessage = params.status === 'callback-error'
     ? 'That email link could not be verified. Request a new link and try again.'
     : params.setup === 'required'
-      ? 'Supabase is not configured yet. Add the project URL and publishable key to your environment.'
+      ? 'Account access is not available in this deployment. Please try again later.'
       : undefined
 
   const image = mode === 'register' || mode === 'forgot-password' ? 'festival' : 'music'
@@ -47,7 +48,7 @@ export async function AuthPage({
           <h1>{mode === 'register' ? 'Make room for more moments.' : mode === 'reset-password' ? 'Secure your account.' : mode === 'forgot-password' ? 'Find your way back.' : 'Welcome back.'}</h1>
           <p>{mode === 'register' ? 'Create an account to set up an organizer profile and access upcoming account features.' : 'Your Eventia account gives you one place to manage your event activity.'}</p>
         </div>
-        {!configured && <p className="portal-notice auth-setup" role="status">Account services are not configured. Add <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> from <code>.env.example</code>, then apply the Supabase migration.</p>}
+        {!configured && <p className="portal-notice auth-setup" role="status">Account access is not available in this deployment. Please try again later.</p>}
         <AuthForm mode={mode} nextPath={getSafeReturnPath(params.next)} initialMessage={statusMessage} />
       </div>
       <aside className="auth-event-art">

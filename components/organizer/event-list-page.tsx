@@ -18,7 +18,7 @@ export async function EventListPage({ searchParams }: { searchParams: Promise<{ 
   const params = await searchParams
   const session = await getWorkspaceSession()
   if (session.status === 'not-configured') {
-    return <main className="auth-page"><section className="customer-empty"><span>Supabase is not configured</span><p>Your event list requires the configured Supabase project and applied event-authoring migrations.</p><a className="button button-dark" href="/login">Account setup</a></section></main>
+    return <main className="auth-page"><section className="customer-empty"><span>Organizer events unavailable</span><p>Event management is not available in this deployment. Please try again later.</p><a className="button button-dark" href="/login">Sign in</a></section></main>
   }
   if (session.status === 'anonymous') redirect(`/login?next=${encodeURIComponent('/organizer/events')}`)
 

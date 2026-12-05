@@ -1,6 +1,62 @@
 import { expect, test } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 
+test('HTTP responses include baseline browser security headers', async ({ page }) => {
+  const response = await page.goto('/')
+  expect(response).not.toBeNull()
+  const headers = response!.headers()
+  expect(headers['x-content-type-options']).toBe('nosniff')
+  expect(headers['x-frame-options']).toBe('DENY')
+  expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin')
+  expect(headers['permissions-policy']).toContain('camera=(self)')
+  expect(headers['content-security-policy']).toContain("frame-ancestors 'none'")
+})
+
+test('public information and policy pages describe the live product accurately', async ({ page }) => {
+  const pages = [
+    ['/about', 'A home for live experiences'],
+    ['/contact', 'Questions about a specific event'],
+    ['/help', 'Creating an account'],
+    ['/faq', 'Can I buy a ticket on Eventia?'],
+    ['/privacy', 'Information the service handles'],
+    ['/cookies', 'Authentication cookies'],
+    ['/terms', 'Accounts and safe use'],
+    ['/refund-policy', 'No paid Eventia purchases'],
+    ['/organizer-terms', 'Event details and content rights'],
+    ['/accessibility', 'Current experience'],
+    ['/security', 'Current controls'],
+    ['/data-deletion', 'What you can remove yourself'],
+  ] as const
+
+  for (const [path, sectionHeading] of pages) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.getByRole('heading', { name: sectionHeading, exact: true })).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Related information' }).getByRole('link', { name: 'Privacy', exact: true })).toBeVisible()
+  }
+
+  await page.goto('/privacy')
+  await expect(page.getByRole('note')).toContainText('operator’s legal identity')
+  await expect(page.getByText('The QR secret is stored as a cryptographic hash')).toBeVisible()
+  await expect(page.getByText('The project is located in Europe')).toBeVisible()
+  await page.goto('/cookies')
+  await expect(page.getByText('eventia:saved-events:v1')).toBeVisible()
+  await expect(page.getByRole('link', { name: /Vercel Analytics privacy information/ })).toHaveAttribute('href', 'https://vercel.com/docs/analytics/privacy-policy')
+  await page.goto('/about')
+  await expect(page.getByText(/Organizers can email complimentary ticket details when Eventia email delivery is configured/)).toBeVisible()
+  await page.goto('/help')
+  await expect(page.getByText(/If email delivery is configured, the organizer can send the ticket/)).toBeVisible()
+  await page.goto('/login')
+  await expect(page.getByText('Account services are not configured')).toHaveCount(0)
+  await expect(page.getByText(/Add Supabase|Connect Supabase|not connected yet/i)).toHaveCount(0)
+  await page.goto('/events')
+  await expect(page.getByText(/Add Supabase|Connect Supabase|not connected yet/i)).toHaveCount(0)
+  await page.goto('/contact')
+  await expect(page.getByText('General support email has not been configured.')).toBeVisible()
+  await expect(page.getByText('Privacy contact email has not been configured.')).toBeVisible()
+  await expect(page.getByText('Security-reporting email has not been configured.')).toBeVisible()
+})
+
 test('public event directory has honest empty and setup states, not seeded records', async ({ page }) => {
   await page.goto('/events')
   await expect(page.getByRole('heading', { name: 'Find your next moment' })).toBeVisible()
@@ -136,19 +192,24 @@ test('photo-led category and authentication pages fit mobile and desktop viewpor
 })
 
 test('private workspace routes never expose sample records without backend setup', async ({ page }) => {
-  await page.goto('/account')
-  await expect(page.getByText(/Account service not connected|Return to your account/).first()).toBeVisible()
-  await page.goto('/organizer/dashboard')
-  await expect(page.getByText(/Account service not connected|Sign in to Eventia/).first()).toBeVisible()
+  async function expectProtectedOrSetup(path: string, setupMessage: RegExp) {
+    await page.goto(path)
+    if (new URL(page.url()).pathname === '/login') {
+      await expect(page.getByRole('heading', { name: 'Sign in to Eventia' })).toBeVisible()
+    } else {
+      await expect(page.getByText(setupMessage).first()).toBeVisible()
+    }
+  }
+
+  await expectProtectedOrSetup('/account', /Account service not connected/)
+  await expectProtectedOrSetup('/organizer/dashboard', /Account service not connected/)
   await expect(page.getByText('128')).toHaveCount(0)
-  await page.goto('/organizer/events')
-  await expect(page.getByText('Your event list requires the configured Supabase project and applied event-authoring migrations.')).toBeVisible()
-  await page.goto('/organizer/events/create')
-  await expect(page.getByText('Event drafts require the configured Supabase project and applied event-authoring migrations.')).toBeVisible()
-  await page.goto('/scanner/scan')
-  await expect(page.getByText(/Account service not connected|Sign in to Eventia/).first()).toBeVisible()
-  await page.goto('/admin/events')
-  await expect(page.getByText('Event moderation requires the configured Supabase project and moderation migration.')).toBeVisible()
+  await expectProtectedOrSetup('/organizer/events', /Your event list requires the configured Supabase project/)
+  await expectProtectedOrSetup('/organizer/events/create', /Event drafts require the configured Supabase project/)
+  await expectProtectedOrSetup('/scanner/scan', /Scanner unavailable|Account service not connected/)
+  await expectProtectedOrSetup('/admin/events', /Event moderation requires the configured Supabase project/)
+  await expectProtectedOrSetup('/organizer/attendees', /Attendee tools unavailable/)
+  await expectProtectedOrSetup('/scanner/events', /Scanner unavailable/)
 })
 
 test('mobile homepage navigation opens and links to the event directory', async ({ page }) => {

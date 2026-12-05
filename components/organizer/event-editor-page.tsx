@@ -31,7 +31,7 @@ const ticketTierRowsSchema = z.array(z.object({
 export async function EventEditorPage({ eventId }: { eventId?: string }) {
   const session = await getWorkspaceSession()
   if (session.status === 'not-configured') {
-    return <main className="auth-page"><section className="customer-empty"><span>Supabase is not configured</span><p>Event drafts require the configured Supabase project and applied event-authoring migrations.</p><a className="button button-dark" href="/login">Account setup</a></section></main>
+    return <main className="auth-page"><section className="customer-empty"><span>Event editor unavailable</span><p>Event editing is not available in this deployment. Please try again later.</p><a className="button button-dark" href="/login">Sign in</a></section></main>
   }
   if (session.status === 'anonymous') redirect(`/login?next=${encodeURIComponent(eventId ? `/organizer/events/edit?id=${eventId}` : '/organizer/events/create')}`)
 

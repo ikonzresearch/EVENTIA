@@ -12,7 +12,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const result = await getPublicEvent(slug)
 
   if (result.status !== 'ready') {
-    return <main className="event-detail-page"><a className="back-link" href="/events"><ArrowLeft /> All events</a><section className="customer-empty"><span>{result.status === 'not-configured' ? 'Event service not connected' : 'Event listings are temporarily unavailable'}</span><p>{result.status === 'not-configured' ? 'Connect Supabase to view published event details.' : result.message}</p></section></main>
+    return <main className="event-detail-page"><a className="back-link" href="/events"><ArrowLeft /> All events</a><section className="customer-empty"><span>Event details are unavailable</span><p>{result.status === 'not-configured' ? 'Event details are not available in this deployment. Please try again later.' : result.message}</p></section></main>
   }
   if (!result.event) notFound()
 

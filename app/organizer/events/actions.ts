@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { cameroonRegions, categories } from '@/lib/catalog-data'
+import { getCurrentUser } from '@/lib/auth/current-user'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 
 export type EventFormState = { error?: string }
@@ -176,9 +177,9 @@ export async function saveOrganizerEventAction(_state: EventFormState, formData:
   }
 
   const supabase = await createSupabaseServerClient()
-  if (!supabase) return { error: 'Event authoring is unavailable until Supabase is configured.' }
+  if (!supabase) return { error: 'Event authoring is temporarily unavailable. Please try again later.' }
 
-  const { data: { user }, error: userError } = await supabase.auth.getUser()
+  const { user, error: userError } = await getCurrentUser(supabase)
   if (userError) return { error: 'We could not verify your account. Sign in again and retry.' }
   if (!user) redirect(`/login?next=${encodeURIComponent('/organizer/events/create')}`)
 

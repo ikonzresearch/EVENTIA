@@ -30,7 +30,7 @@ export async function moderateEventAction(
 
   const session = await getWorkspaceSession()
   if (session.status === 'not-configured') {
-    return { error: 'Event moderation is unavailable until Supabase is configured.' }
+    return { error: 'Event moderation is temporarily unavailable. Please try again later.' }
   }
   if (session.status === 'anonymous') redirect(`/login?next=${encodeURIComponent('/admin/events')}`)
   if (!(await isPlatformAdmin(session.supabase, session.user.id))) {

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser'
+import { getCurrentUser } from '@/lib/auth/current-user'
 import { readSavedEventSlugs, writeSavedEventSlugs } from '@/lib/repositories/saved-event-repository'
 
 const updateEvent = 'eventia:saved-events-updated'
@@ -28,7 +29,7 @@ export function useSavedEvents() {
         return
       }
 
-      const { data: { user }, error: userError } = await supabase.auth.getUser()
+      const { user, error: userError } = await getCurrentUser(supabase)
       if (userError) throw userError
       if (!user) {
         setAccountUserId(null)

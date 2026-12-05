@@ -44,7 +44,7 @@ export async function AdminEventReviewPage({ searchParams }: { searchParams: Pro
   const pageSize = 50
   const session = await getWorkspaceSession()
   if (session.status === 'not-configured') {
-    return <main className="auth-page"><section className="customer-empty"><span>Supabase is not configured</span><p>Event moderation requires the configured Supabase project and moderation migration.</p><a className="button button-dark" href="/login">Sign in</a></section></main>
+    return <main className="auth-page"><section className="customer-empty"><span>Event moderation is unavailable</span><p>Moderation tools are not available in this deployment. Please try again later.</p><a className="button button-dark" href="/login">Sign in</a></section></main>
   }
   if (session.status === 'anonymous') redirect(`/login?next=${encodeURIComponent('/admin/events')}`)
   if (!(await isPlatformAdmin(session.supabase, session.user.id))) {

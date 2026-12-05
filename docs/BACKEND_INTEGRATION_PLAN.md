@@ -14,12 +14,11 @@ The migration defines customer profiles, organizations, organization membership,
 
 ## Next implementation sequence
 
-1. User applies all migrations in order and adds Supabase/Vercel configuration. Test Auth email redirects and RLS against real project users and organizations.
-2. Verify the prepared event editor, draft/update flow, ticket-tier save RPC, private cover-image Storage policies, and review submission against an isolated Supabase project. Build moderator approval and rejection actions only after those RLS tests pass.
-3. Build customer-side event saving as an authenticated repository if cross-device sync is required; decide whether device-only favorites remain supported.
+1. Supabase public connectivity has been verified locally. The user reports applying migration six; its ticket table and three RPCs are present and deny anonymous access. Verify migration history when linked, and test Auth email redirects and RLS with customer, owner, editor, scanner, and admin accounts.
+2. Verify event authoring, ticket-tier capacity, private cover-image Storage, moderation, saved-event sync, complimentary-ticket issuance, QR delivery, duplicate scan handling, and scanner history against the live project.
+3. Test migrations and RLS in an isolated Supabase project, run browser journeys against real test accounts, then complete accessibility, dependency, and security reviews before launch.
 4. Select and contract a marketplace-capable payment provider. Only then add inventory holds, orders, idempotent payment intents, signed webhook verification, refunds, reconciliation, and payouts.
-5. Implement ticket issuance and atomic check-in with scanner-role authorization; add attendee, organizer, and admin workflows using database-backed reads/mutations.
-6. Define moderation audit logs, promoter terms/commission/fraud rules, privacy retention/deletion, reviewed legal policies, support channels, rate limits, monitoring, backups, and incident procedures.
-7. Test migrations and RLS in an isolated Supabase project, run browser journeys against real test accounts, then complete accessibility, dependency, and security reviews before launch.
+5. Paid ticket issuance, refunds, and organizer payouts remain blocked on payment-provider approval. Optional complimentary-ticket email delivery is implemented through Resend; configure a verified sender and server-side credentials, then test delivery.
+6. Define moderation audit logs, promoter terms/commission/fraud rules, privacy retention/deletion, operator contact, qualified legal/policy review, support channels, rate limits, monitoring, backups, and incident procedures.
 
-No Supabase credentials, service-role key, payment secret, or Vercel token should be committed or sent in chat. `.env.example` contains blank placeholders only; the optional service-role variable is server-only and is not currently used by the app.
+No Supabase credentials, service-role key, payment secret, Resend key, or Vercel token should be committed or sent in chat. `.env.example` contains blank placeholders only; the app does not use a service-role key.

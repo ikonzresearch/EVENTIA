@@ -1,13 +1,12 @@
 # Known limitations
 
-- Supabase clients, authentication flows, SQL migration and RLS policies are prepared, but no real Supabase project has been configured or verified.
+- Supabase public connectivity is verified against the configured project. The migration-six ticket table and all three RPCs are present; anonymous execution/access is denied as intended. Authenticated role/RLS journeys, event authoring/moderation, and cross-account privacy still need production-project testing.
 - The public catalog is database-backed and intentionally has no sample event/organizer listings. It remains empty until real organizers publish records.
-- Event draft editing, up to three ticket tiers, private image uploads, custom city/town/village and region entry, submit-for-review, and an admin publish/reject queue with organizer-visible rejection notes are implemented but await application and testing of the ordered Supabase migrations in a project. Historical moderation audit logs are not implemented.
-- Signed-in saved events sync through Supabase RLS; guest favorites remain device-local. Account synchronization awaits application and testing of the new saved-events migration in a live project.
-- Checkout is disabled pending approval of a marketplace-capable provider. No inventory reservation, payment, order, ticket, scanner validation or payout exists.
+- Event draft editing, up to three ticket tiers, private image uploads, custom city/town/village and region entry, submit-for-review, and an admin publish/reject queue with organizer-visible rejection notes are implemented. The user reports that the ordered migrations are applied; authenticated workflows and RLS still require project testing. Historical moderation audit logs are not implemented.
+- Signed-in saved events sync through Supabase RLS; guest favorites remain device-local. Migration application is reported complete, while account synchronization and cross-account isolation need live-user testing.
+- Paid checkout, inventory reservation, payments, paid orders, refunds, and payouts remain disabled pending approval of a marketplace-capable provider. Migration-six ticket issuance/check-in/history RPCs are present and deny anonymous execution; ticket issuance, scanner role isolation, and concurrent check-in require authenticated live-flow verification.
 - Admin routes check a database role; assigning the first administrator requires a trusted database-admin process. Admin operational actions are not enabled.
-- Scanner and promoter routes do not perform real functions.
-- Legal policies, contact channel, support operations, privacy retention/deletion, and accessibility review still need completion.
+- Promoter routes do not perform real functions. Complimentary-ticket email delivery requires a verified Resend sender and server-side credentials; until configured, organizers must securely hand the one-time QR/code to the attendee. Email delivery and failure fallback still need live-provider testing.
+- Public About, help, privacy, cookie, terms, refund, organizer, security, accessibility, and deletion pages now describe implemented behavior. The owner has not decided the legal operator/contact or retention schedule. The Supabase project is in Europe (exact region identifier unconfirmed). Final legal/privacy readiness requires those details and qualified review; self-service deletion and a support channel are not implemented.
 - All 12 categories and the 10 regional city hubs use local imagery; city-image credits and licenses are listed in `docs/CITY_IMAGE_ATTRIBUTION.md`. Organizer-submitted covers require Supabase Storage and are not yet verified.
-- TypeScript, build and E2E checks without a configured project cannot establish production RLS, email delivery or Vercel integration.
-- The imported workspace has no `.git` directory, so source history/diff is unavailable.
+- TypeScript and production build checks pass, and anonymous Supabase connectivity is verified. Browser checks without authenticated test accounts cannot establish production RLS, ticket issuance/check-in behavior, email delivery or Vercel integration.

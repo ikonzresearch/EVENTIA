@@ -1,26 +1,27 @@
 # Route verification
 
-## Verified without a configured Supabase project
+## Verified against the configured project
 
-`pnpm test:e2e` passes all nine browser journeys in the current no-credentials configuration:
+The local Supabase URL and public key are configured. The login page displays the account form rather than the missing-configuration prompt. A read-only published-events query returned no records, which is an honest empty state rather than a seeded demo catalog.
 
-- Public catalog/category routes show service setup/empty states and do not render sample event records.
-- Unknown category, city, and page slugs return 404.
-- Homepage search/city selections transfer to `/events`.
-- Ticket checkout remains unavailable and creates no order.
-- Authentication pages expose sign-in, registration, and password reset navigation.
-- Account, organizer, scanner and admin workspaces show setup/access states rather than sample metrics or records.
-- Mobile navigation and horizontal overflow checks pass at 360, 390, 430, 768, 1024 and 1440 px.
+On 2026-12-05, read-only API requests confirmed the migration-six ticket table and all three ticket RPCs exist. Requests made as an anonymous visitor were denied with PostgreSQL permission code `42501`, as intended. This verifies schema presence and anonymous denial, not authenticated ticket operations.
 
-The production build and TypeScript check also pass without Supabase credentials.
+## Browser and build checks
 
-## Requires a configured Supabase test project
+- `pnpm typecheck` — passed.
+- `pnpm build` — passed; public, account, organizer, moderation, and scanner routes generated.
+- `pnpm test:e2e` against the production build — passed; 14 journeys.
+- Public content, policy routes, internal links, and absence of Supabase setup prompts were checked.
+- Unknown category, city, and page slugs return 404; homepage search/city selections transfer to `/events`.
+- Responsive discovery, mobile navigation, image pages, and baseline security headers were checked.
+- Checkout remains disabled and creates no order.
 
-These are not yet remotely verified:
+## Still needs real authenticated accounts
 
-- Signup, email confirmation, sign-in, sign-out, password recovery/update.
-- Migration application, profile trigger and organization-creation RPC.
-- Positive and negative RLS access across anonymous users, unrelated accounts, owners, editors, scanner members and admins.
-- Live event and organizer queries, published visibility, and Vercel environment configuration.
+- Signup, confirmation-email delivery, sign-in, sign-out, and password recovery/update.
+- Organizer creation, event authoring/moderation, saved-event synchronization, and private cover Storage.
+- Positive and negative RLS access across unrelated customer, owner, editor, scanner, and admin accounts.
+- Complimentary ticket issuance, event-bound scans, concurrent duplicate scans, camera permissions, and scan history.
+- Vercel deployment behavior and redirect/environment settings.
 
-No checkout, payment, order, ticket, scanner validation or promoter payout is enabled. Event moderation is implemented in the app and database migration, but no real moderation journey can be declared verified until the migration is applied and tested with project-specific administrator/organizer accounts.
+The migration history cannot be independently listed until the Supabase CLI is linked. Public policy pages document current product behavior, but final legal/privacy publication still needs the operator identity/contact, a retention schedule, the exact Supabase region identifier, and qualified review.
